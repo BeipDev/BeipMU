@@ -1,4 +1,5 @@
 #include "Main.h"
+#include "SafeMode.h"
 #include "Automation.h"
 #include <Shobjidl_core.h>
 #pragma comment(lib, "gdi32")
@@ -6,6 +7,10 @@
 #pragma comment(lib, "shell32")
 #pragma comment(lib, "winmm.lib") // For PlaySound
 #pragma comment(lib, "shcore.lib") // GetDpiForMonitor
+
+#ifdef TEST_BUILD
+#include "Test/TestMode.h"
+#endif
 
 void SetGenerateMinidumpOnCrash();
 void ApplyTheme();
@@ -110,6 +115,12 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, wchar_t *pCmdL
       return 0;
    Windows::g_dark_mode=g_ppropGlobal->fDarkMode(); // Set once at startup
    ApplyTheme();
+
+   SafeModeHandler _;
+#ifdef TEST_BUILD
+   // Start test game server (runs in background)
+   Test::CreateServer();
+#endif
 
    CreateWindow_Root(UTF8(WzToString(pCmdLine)), nCmdShow);
 

@@ -1,4 +1,4 @@
-struct Wnd_Image : TWindowImpl<Wnd_Image>, IDownload, OwnerPtrData, AnimatedGif::INotify
+struct Wnd_Image : TWindowImpl<Wnd_Image>, IDownload, OwnerPtrData, AnimatedImage::INotify
 {
    static ATOM Register();
 
@@ -43,7 +43,7 @@ private:
    Collection<Text::ImageURL> m_urls;
    unsigned m_url_index{};
 
-   UniquePtr<AnimatedGif> m_agif;
+   UniquePtr<AnimatedImage> m_animated_image;
    bool m_animate_gifs{!g_ppropGlobal->fAnimatedImagesStartPaused()};
 
    Time::Timer m_timerHide{[this] { m_show_arrows=false; Invalidate(true); }};

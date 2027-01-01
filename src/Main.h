@@ -2,8 +2,11 @@
 #include "Objects_Sockets2.h"
 #include "Objects_Sockets_TLS.h"
 #include "Text\TextWindow.h"
-#include "BuildNumber.h"
 #include "Keys.h"
+
+#include "BuildNumber.h"
+const unsigned g_build_number=BUILD_NUMBER;
+
 
 // OLE
 #include <OleCtl.h>
@@ -29,7 +32,7 @@
 
 namespace OM::I
 {
-#include "OM.h"
+#include <OM.h>
 };
 
 using Sockets::Socket;
