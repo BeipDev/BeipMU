@@ -60,12 +60,11 @@ void Wnd_Image::OnImage(const Imaging::Image &image)
 {
    if(image)
    {
-      m_agif=nullptr;
+      m_animated_image=nullptr;
       m_bitmap=nullptr;
 
-      if(image.IsAnimated())
-         m_agif=MakeUnique<AnimatedGif>(*this, *image.m_pIDecoder);
-      else
+      m_animated_image=CreateAnimatedImage(*this, *image.m_pIDecoder);
+      if(!m_animated_image)
          m_bitmap=image.GetBitmap();
    }
    Invalidate(true);
@@ -74,8 +73,8 @@ void Wnd_Image::OnImage(const Imaging::Image &image)
 void Wnd_Image::OnFrame()
 {
    Invalidate(false);
-   if(!m_animate_gifs && m_agif)
-      m_agif->Stop();
+   if(!m_animate_gifs && m_animated_image)
+      m_animated_image->Stop();
 }
 
 LRESULT Wnd_Image::WndProc(const Windows::Message &msg)
@@ -169,7 +168,7 @@ LRESULT Wnd_Image::On(const Msg::RButtonDown &msg)
    switch(Commands(command))
    {
       case Commands::Clear:
-         m_agif=nullptr;
+         m_animated_image=nullptr;
          m_bitmap.Empty();
          Invalidate(true);
          break;
@@ -179,12 +178,12 @@ LRESULT Wnd_Image::On(const Msg::RButtonDown &msg)
          break;
       case Commands::AnimateGifs:
          m_animate_gifs^=true;
-         if(m_agif)
+         if(m_animated_image)
          {
             if(m_animate_gifs)
-               m_agif->Start();
+               m_animated_image->Start();
             else
-               m_agif->Stop();
+               m_animated_image->Stop();
          }
          break;
       case Commands::Help:
@@ -205,11 +204,11 @@ LRESULT Wnd_Image::On(const Msg::Paint &msg)
 {
    PaintStruct ps(this);
 
-   if(m_agif)
+   if(m_animated_image)
    {
-      auto bitmapSize=m_agif->Size();
+      auto bitmapSize=m_animated_image->Size();
       Rect rcWindow=TouchFromInside(RectF(float2(), ClientRect().size()), bitmapSize);
-      m_agif->Render(ps, rcWindow);
+      m_animated_image->Render(ps, rcWindow);
    }
    else if(m_bitmap)
    {

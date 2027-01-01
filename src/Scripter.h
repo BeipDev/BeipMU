@@ -57,13 +57,6 @@ private:
 
    UniquePtr<ScriptAbort> mp_abort;
 
-   bool m_fDebug{g_ppropGlobal->fScriptDebug()};
-
-   // Script Debugging
-//   CntPtrTo<IActiveScriptDebug>   m_pasd;
-//   CntPtrTo<IProcessDebugManager> m_ppdm;
-//   CntPtrTo<IDebugApplication>    m_pda;
-//   CntPtrTo<IDebugDocumentHelper> m_ddh;
    CntPtrTo<OM::ActiveScriptSite> mp_site;
    friend struct OM::ActiveScriptSite;
 };

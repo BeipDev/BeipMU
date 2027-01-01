@@ -96,6 +96,28 @@ const uint8 TELQUAL_IS        = 0;        /* option is... */
 const uint8 TELQUAL_SEND      = 1;        /* send option */
 const uint8 TELQUAL_INFO      = 2;        /* ENVIRON: informational version of IS */
 
+struct EscapeBytes
+{
+   template<unsigned count>
+   EscapeBytes(const uint8 (&values)[count])
+   : m_values(values)
+   {
+   }
+
+   Array<const uint8> m_values;
+};
+
+static StringBuilder &operator<<(StringBuilder& output, const EscapeBytes& escaped)
+{
+   for(uint8 value : escaped.m_values)
+   {
+      output(value);
+      if(value==TELNET_IAC)
+         output(TELNET_IAC);
+   }
+   return output;
+}
+
 TelnetParser::TelnetParser(INotify &notify)
 : m_notify(notify)
 {
@@ -105,6 +127,7 @@ void TelnetParser::Reset()
 {
    m_buffer.Empty();
    m_state=State::Normal;
+   m_do_naws=false;
    m_ttype_sequence=0;
 }
 
@@ -402,7 +425,9 @@ void TelnetParser::Parse(Array<const char> buffer)
 void TelnetParser::SendNAWS(uint16_2 size)
 {
    // TELNET_IAC TELNET_SB TELOPT_NAWS (16-bits X) (16-bits Y) TELNET_IAC TELNET_SE
-   m_notify.OnTelnet(FixedStringBuilder<256>("\xFF\xFA\x1F", uint8(size.x>>8), uint8(size.x), uint8(size.y>>8), uint8(size.y), "\xFF\xF0"));
+   const uint8 payload[]={uint8(size.x>>8), uint8(size.x), uint8(size.y>>8), uint8(size.y)};
+   FixedStringBuilder<256> reply(MakeString<TELNET_IAC, TELNET_SB, TELOPT_NAWS>, EscapeBytes{payload}, MakeString<TELNET_IAC, TELNET_SE>);
+   m_notify.OnTelnet(reply);
 }
 
 void TelnetDebugger::Parse(StringBuilder& string, Array<const uint8> buffer)

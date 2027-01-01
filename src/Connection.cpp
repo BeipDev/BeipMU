@@ -1974,7 +1974,7 @@ void Connection::RunTriggers(Text::Line &line, Array<CopyCntPtrTo<Prop::Trigger>
                auto FindMultiline=[](Collection<UniquePtr<MultilineTrigger>> &list, Prop::Trigger &trigger)
                   {
                      for(unsigned i=0; i<list.Count(); i++)
-                        if(list[i]->mp_trigger==&trigger)
+                        if(list[i] && list[i]->mp_trigger==&trigger)
                            return i;
                      return ~0U;
                   };

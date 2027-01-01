@@ -4,14 +4,6 @@
 #include <initguid.h>
 #include <comcat.h>
 #include <activscp.h>
-#include "activdbg.h"
-
-//DEFINE_GUID(CATID_ActiveScript, 0xf0b7a1a1, 0x9847, 0x11cf, 0x8f, 0x20, 0x0, 0x80, 0x5f, 0x2c, 0xd0, 0x64);
-//DEFINE_GUID(CATID_ActiveScriptParse, 0xf0b7a1a2, 0x9847, 0x11cf, 0x8f, 0x20, 0x0, 0x80, 0x5f, 0x2c, 0xd0, 0x64);
-
-// These are apparently not defined in activdbg.h although they are shown in there
-DEFINE_GUID(IID_IProcessDebugManager, 0x51973C2f, 0xCB0C, 0x11d0, 0xB5, 0xC9, 0x00, 0xA0, 0x24, 0x4A, 0x0E, 0x7A);
-DEFINE_GUID(IID_IActiveScriptSiteDebug, 0x51973C11, 0xCB0C, 0x11d0, 0xB5, 0xC9, 0x00, 0xA0, 0x24, 0x4A, 0x0E, 0x7A);
 
 #include "Automation.h"
 #include "Scripter.h"
@@ -374,40 +366,21 @@ struct Beip : public Dispatch<I::Beip>
 // ActiveScriptSite
 //
 
-struct ActiveScriptSite : General::Unknown<IActiveScriptSite, IActiveScriptSiteWindow, IActiveScriptSiteDebug>
+struct ActiveScriptSite : General::Unknown<IActiveScriptSite, IActiveScriptSiteWindow>
 {
    ActiveScriptSite(Scripter &scripter, ScriptAbort *pAbort)
    : m_scripter(scripter), m_pAbort(pAbort)
    {
-      if(m_scripter.m_fDebug)
-      {
-         m_ppdm.CoCreateInstance(CLSID_ProcessDebugManager, CLSCTX_INPROC_SERVER | CLSCTX_INPROC_HANDLER | CLSCTX_LOCAL_SERVER);
-         if(m_ppdm)
-         {
-            m_ppdm->CreateApplication(m_pda.Address()); 
-            m_pda->SetName(WIDEN(gd_pcTitle));
-            m_ppdm->AddApplication(m_pda, &m_dwCookie); 
-         }
-      }
    }
 
    ~ActiveScriptSite()
    {
-      if(m_ppdm)
-         m_ppdm->RemoveApplication(m_dwCookie);
    }
 
    void SetBeip(IDispatch *pdispBeip) { m_pdispBeip=pdispBeip; }
 
    STDMETHODIMP QueryInterface(REFIID riid, void **ppvObj) override
    {
-      if(riid==IID_IActiveScriptSiteDebug && m_pda)
-      {
-         *ppvObj=static_cast<IActiveScriptSiteDebug *>(this);
-         AddRef();
-         return S_OK;
-      }
-
       return TQueryInterface(riid, ppvObj);
    }
 
@@ -519,39 +492,11 @@ struct ActiveScriptSite : General::Unknown<IActiveScriptSite, IActiveScriptSiteW
       return S_OK;
    }
 
-   // IActiveScriptSiteDebug
-   virtual HRESULT STDMETHODCALLTYPE GetDocumentContextFromPosition( 
-      DWORD dwSourceContext, ULONG uCharacterOffset, ULONG uNumChars, IDebugDocumentContext **ppsc) override
-   {
-      return E_FAIL;
-   }
-
-   virtual HRESULT STDMETHODCALLTYPE GetApplication(IDebugApplication **ppda) override
-   {
-      *ppda=m_pda; (*ppda)->AddRef();
-      return S_OK;
-   }
-
-   virtual HRESULT STDMETHODCALLTYPE GetRootApplicationNode(IDebugApplicationNode **ppdanRoot) override
-   {
-      return m_pda->GetRootNode(ppdanRoot);
-   }
-
-   virtual HRESULT STDMETHODCALLTYPE OnScriptErrorDebug(IActiveScriptErrorDebug *pErrorDebug,
-      BOOL *pfEnterDebugger, BOOL *pfCallOnScriptErrorWhenContinuing) override
-   {
-      *pfEnterDebugger=TRUE;
-      *pfCallOnScriptErrorWhenContinuing=TRUE;
-      return S_OK;
-   }
-
 private:
 
    Scripter &m_scripter;
 
    CntPtrTo<IDispatch> m_pdispBeip;
-   CntPtrTo<IProcessDebugManager> m_ppdm;
-   CntPtrTo<IDebugApplication> m_pda;
    DWORD m_dwCookie;
 
    ScriptAbort *m_pAbort;

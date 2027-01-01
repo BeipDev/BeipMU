@@ -2412,8 +2412,8 @@ void Dlg_AI::OnCreate()
       auto *p_gh=m_layout.CreateGroup_Horizontal(); server << p_gh;
       *p_gh >> AL::Style::Attach_Right;
       p_gh->weight(0);
-      *p_gh << m_layout.CreateButton(IDC_INSTALL, "Ollama Website")
-            << m_layout.CreateButton(IDC_REFRESH, "Refresh Model List")
+      *p_gh << m_layout.CreateButton(IDC_REFRESH, "Refresh Model List")
+            << m_layout.CreateButton(IDC_INSTALL, "Ollama Website")
             << m_layout.CreateButton(IDC_BROWSE_MODELS, "Browse Models...")
             << m_layout.CreateButton(IDC_DELETE, "Delete");
    }
@@ -2449,8 +2449,14 @@ void Dlg_AI::OnCreate()
       lvc.Text("Size"); lvc.Width(100); lvc.Format(LVCFMT_RIGHT);
       m_lvModel.InsertColumn(3, lvc);
    }
-
-   FetchModels();
+   {
+      Controls::ListView::Item lvi;
+      lvi.Text("Refresh to populate");
+      m_lvModel.InsertItem(lvi);
+      lvi.Text(m_pprop->pclModel());
+      m_lvModel.InsertItem(lvi);
+      m_lvModel.SetItemState(0, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
+   }
 }
 
 void Dlg_AI::FetchModels()
